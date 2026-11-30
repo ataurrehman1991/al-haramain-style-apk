@@ -35,10 +35,31 @@ jobs:
           fi
           npm install --no-save @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
 
+      - name: Ensure capacitor.config.json has appId and appName
+        run: |
+          node -e '
+            const fs = require("fs");
+            const cfgPath = "capacitor.config.json";
+            let cfg = {};
+            if (fs.existsSync(cfgPath)) {
+              try { cfg = JSON.parse(fs.readFileSync(cfgPath, "utf8")); } catch (e) { cfg = {}; }
+            }
+            if (!cfg.appId || !String(cfg.appId).trim()) {
+              cfg.appId = "com.alharamain.style";
+            }
+            if (!cfg.appName || !String(cfg.appName).trim()) {
+              cfg.appName = "Al-Haramain Style";
+            }
+            if (!cfg.webDir || !String(cfg.webDir).trim()) {
+              cfg.webDir = "www";
+            }
+            fs.writeFileSync(cfgPath, JSON.stringify(cfg, null, 2) + "\n");
+          '
+
       - name: Add or Sync Android platform
         run: |
           if [ ! -d "android" ]; then
-            npx cap add android "Al-Haramain Style" com.alharamain.style
+            npx cap add android
           else
             npx cap sync android
           fi

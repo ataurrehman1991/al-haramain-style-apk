@@ -29,12 +29,16 @@ jobs:
           java-version: "17"
 
       - name: Install dependencies
-        run: npm install
+        run: |
+          if [ -f "package.json" ]; then
+            npm install --no-audit --no-fund || true
+          fi
+          npm install --no-save @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
 
       - name: Add or Sync Android platform
         run: |
           if [ ! -d "android" ]; then
-            npx cap add android
+            npx cap add android "Al-Haramain Style" com.alharamain.style
           else
             npx cap sync android
           fi
